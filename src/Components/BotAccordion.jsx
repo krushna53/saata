@@ -20,6 +20,44 @@ const isSectionTitle = (node) => {
   return texts.length > 0 && texts.every((n) => n.marks && n.marks.some((m) => m.type === 'bold'));
 };
 
+// Seniority of a position, lower = shown first. Position names differ across years
+// ("President & Trustee", "Trustee and President", "VP-Training & Exams", "EC Research"),
+// so match on keywords. Order: President > Past President > Secretary > Joint Secretary >
+// Treasurer > Vice Presidents > Trustees > Executive Council / EC members.
+const positionRank = (position) => {
+  const p = position.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (p.includes('past president')) return 1;
+  if (/\bvp\b|vice president/.test(p)) return 5;
+  if (p.includes('president')) return 0;
+  if (p.includes('joint secretary')) return 3;
+  if (p.includes('secretary')) return 2;
+  if (p.includes('treasurer')) return 4;
+  if (/^ec\b|executive council/.test(p)) return 7;
+  if (p.includes('trustee')) return 6;
+  return 8;
+};
+
+// Sorts table rows by seniority. Within the same level the Contentful order is kept,
+// except that rows with the same position (e.g. all "EC Publications") are pulled together
+// at the place where that position first appears.
+const sortRowsByRank = (rows) => {
+  const firstSeen = new Map();
+  const items = rows.map((row, index) => {
+    const position = extractText(row[0] || {}).replace(/⁠/g, '').trim();
+    const key = position.toLowerCase();
+    if (!firstSeen.has(key)) firstSeen.set(key, index);
+    return { row, index, rank: positionRank(position), key };
+  });
+  return items
+    .sort(
+      (a, b) =>
+        a.rank - b.rank ||
+        firstSeen.get(a.key) - firstSeen.get(b.key) ||
+        a.index - b.index
+    )
+    .map(({ row }) => row);
+};
+
 // Turns the BOT rich text into [{ year, sections: [{ title, header, rows }] }], newest first.
 // - A heading/bold paragraph that is just a year ("2025") starts that year's group.
 // - Any other heading/bold paragraph ("EC Members") titles the next table.
@@ -29,7 +67,7 @@ export const buildBotYears = (description) => {
   const groups = new Map();
   const add = (year, section) => {
     if (!groups.has(year)) groups.set(year, []);
-    groups.get(year).push(section);
+    groups.get(year).push({ ...section, rows: sortRowsByRank(section.rows) });
   };
 
   let currentYear = null;

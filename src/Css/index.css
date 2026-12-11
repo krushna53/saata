@@ -496,22 +496,7 @@ code {
   line-height: 1.6;
   color: #333;
   max-width: 720px;
-  margin: 28px auto 0;
-}
-.mll-card .mll-deadline {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: #fbf1f1;
-  color: #8a3b3b;
-  font-size: 17px;
-  padding: 10px 22px;
-  border-radius: 8px;
-  margin: 30px 0 32px;
-}
-.mll-card .mll-deadline strong {
-  margin-left: 4px;
-  font-weight: 600;
+  margin: 28px auto 36px;
 }
 .mll-card .read-more {
   background: #8e67a8;
@@ -2381,12 +2366,7 @@ text-align: left;
   .mll-card .mll-theme {
     font-size: 17px;
     margin-top: 18px;
-  }
-
-  .mll-card .mll-deadline {
-    font-size: 13px;
-    padding: 8px 14px;
-    margin: 20px 0 22px;
+    margin-bottom: 24px;
   }
 
   .mll-card .read-more {
