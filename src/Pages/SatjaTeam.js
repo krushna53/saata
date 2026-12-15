@@ -4,6 +4,38 @@ import client from "../client";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import { BLOCKS, INLINES } from "@contentful/rich-text-types";
 
+// Max characters of a member's description. The longest one today is 641, so nothing is cut now;
+// anything longer added later is cut at a word with "…" so it still fits the card.
+const MAX_DESCRIPTION_CHARS = 650;
+
+// Cuts a Contentful rich-text document after `max` characters of text, keeping bold/italic formatting.
+const truncateRichText = (doc, max) => {
+  if (!doc) return doc;
+  let left = max;
+  let cut = false;
+  const walk = (node) => {
+    if (cut) return null;
+    if (node.nodeType === "text") {
+      if (node.value.length <= left) {
+        left -= node.value.length;
+        return node;
+      }
+      cut = true;
+      const value = node.value.slice(0, left).replace(/\s+\S*$/, "").trimEnd();
+      return { ...node, value: `${value}…` };
+    }
+    if (!node.content) return node;
+    const content = [];
+    for (const child of node.content) {
+      const kept = walk(child);
+      if (kept) content.push(kept);
+      if (cut) break;
+    }
+    return { ...node, content };
+  };
+  return walk(doc);
+};
+
 function SatjaTeam() {
   const [entry, setEntry] = useState([]);
 
@@ -41,7 +73,7 @@ function SatjaTeam() {
               const id = item.sys.id;
               console.log(id);
 
-              const richTextContent = documentToReactComponents(qualification, {
+              const richTextContent = documentToReactComponents(truncateRichText(qualification, MAX_DESCRIPTION_CHARS), {
                 renderNode: {
                   [INLINES.ASSET_HYPERLINK]: (node) => (
                     <a
@@ -86,7 +118,8 @@ function SatjaTeam() {
                   <div>
                     <div>{richTextContent}</div>
                     <div className="certified-members-image-folder">
-                      <h2>{title}</h2>
+                      {/* show only the name; the role in brackets is in the description */}
+                      <h2>{(title || "").replace(/\s*\(.*?\)\s*$/, "").trim()}</h2>
                       {richTextName}
                     </div>
                   </div>

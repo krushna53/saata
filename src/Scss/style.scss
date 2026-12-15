@@ -557,6 +557,9 @@ $background-color_1: rgb(232, 76, 61);
         transition      : all 0.2s ease-in;
         opacity         : 0;
         padding         : 24px 19px;
+        // long descriptions scroll inside the card instead of being cut off
+        overflow-y      : auto;
+        box-sizing      : border-box;
 
         ul {
           li {
