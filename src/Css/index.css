@@ -2982,12 +2982,8 @@ text-align: left;
 }
 
 .page-governance p a {
-  padding: 10px 28px !important;
-  width: auto !important;
-  min-width: 383px;
-  max-width: 100%;
-  box-sizing: border-box;
-  text-align: center;
+  padding: 9px 0px !important;
+  width: 383px !important;
   align-items: center;
   display: flex;
   justify-content: center;
@@ -2995,15 +2991,6 @@ text-align: left;
   background: #ab79b4;
   text-decoration: none;
   color: #fff;
-}
-
-/* small screens: let the Governance button shrink to the screen width */
-@media only screen and (max-width: 480px) {
-  .page-governance p a {
-    min-width: 0;
-    width: 100% !important;
-    padding: 10px 16px !important;
-  }
 }
 .page-memorial-endowment-lecture .about_us_img,
 .page-memorial-endowment-lecture-2026 .about_us_img,
